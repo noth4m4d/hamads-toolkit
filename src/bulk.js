@@ -48,6 +48,7 @@
       const wrap = PT.rowWrap(row);
       wrap.toggleAttribute('data-pt-foldered', inFolder);
       if (inFolder) PT.folders.syncTitle(key, PT.rowTitle(row));
+      PT.tags.syncTitle(key, PT.rowTitle(row));
     }
   };
 
@@ -474,6 +475,7 @@
       h('span', { class: 'count', title: n ? `${n} selected` : null }, n ? `${n} selected` : 'Select chats'),
       iconBtn('doneAll', all ? 'Deselect all' : 'Select all loaded chats', toggleAll),
       PT.site.folders ? iconBtn('move', 'Move to folder', (e) => moveSelected(e.currentTarget), !n) : null,
+      PT.data.settings.tags ? iconBtn('tag', 'Tag', async () => { if (await PT.tags.tagMany(selectedItems().map(([key, title]) => ({ key, title })))) B.setMode(false); }, !n) : null,
       iconBtn('download', 'Save or export', (e) => exportMenu(e.currentTarget), !n),
       PT.site.archive ? iconBtn('archive', 'Archive', B.archiveSelected, !n) : null,
       roomy

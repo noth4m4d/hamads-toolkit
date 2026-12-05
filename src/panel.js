@@ -108,6 +108,7 @@
     { id: 'prompts', label: 'Prompts', icon: 'prompt', count: () => PT.data.prompts.length },
     { id: 'bookmarks', label: 'Bookmarks', icon: 'star', count: () => PT.data.bookmarks.length, when: () => PT.data.settings.bookmarks },
     { id: 'saved', label: 'Saved chats', icon: 'bookmark', count: () => PT.data.saved.length },
+    { id: 'stats', label: 'Stats', icon: 'chart', when: () => PT.data.settings.stats },
     { id: 'settings', label: 'Settings', icon: 'settings' },
   ];
 
@@ -151,13 +152,16 @@
               'div',
               { class: 'card' },
               h('div', { class: 'chat-title' }, icon('chat', 20), h('span', null, E.title())),
+              PT.data.settings.tags && id ? tagLine(id) : null,
               saved ? h('p', { class: 'hint' }, `Saved ${PT.fmtDate(saved.savedAt)}. Saving again updates that copy.`) : null,
               h(
                 'div',
                 { class: 'row-actions' },
                 btn('filled', 'bookmark', saved ? 'Update saved copy' : 'Save to library', run('save')),
                 btn('tonal', 'copy', 'Copy as Markdown', run('copy')),
-                btn('tonal', 'print', 'Print / PDF', run('print'))
+                btn('tonal', 'print', 'Print / PDF', run('print')),
+                PT.data.settings.codeTools ? btn('tonal', 'code', 'Copy all code', thenClose(() => PT.code.copyAll())) : null,
+                PT.data.settings.tags && id ? btn('tonal', 'tag', 'Tags & note', () => PT.tags.editCurrent()) : null
               ),
               h(
                 'div',
@@ -205,6 +209,7 @@
             ['//', 'Prompt library, typed into an empty message box'],
             ['Alt + S', 'Save this chat to your library'],
             ['Alt + Q', 'Message queue'],
+            ['Alt + K', 'Command palette: every action, prompt and saved chat'],
             ['Alt + ↑ / ↓', 'Jump to the previous / next prompt in this chat'],
             ['Shift + click', 'Select a range of chats'],
             ['Esc', 'Leave selection mode'],
@@ -212,6 +217,24 @@
         )
       ),
     ];
+  }
+
+  function tagLine(id) {
+    const m = PT.tags.metaFor(id);
+    if (!m) return null;
+    return h(
+      'div',
+      { class: 'hint', style: 'margin-top:8px' },
+      m.tags.length ? `Tags: ${m.tags.join(', ')}` : null,
+      m.tags.length && m.note ? ' · ' : null,
+      m.note ? `Note: ${m.note.length > 140 ? m.note.slice(0, 140) + '…' : m.note}` : null
+    );
+  }
+
+  function statsTab() {
+    const box = h('div', null, h('div', { class: 'empty-state' }, 'Loading…'));
+    PT.stats.tab(box);
+    return box;
   }
 
   function foldersTab() {
@@ -564,7 +587,20 @@
           ]),
           toggleRow('outline', 'Chat outline', 'A slim rail on the right with one mark per prompt. Hover for a preview, click to jump. Alt+↑ / ↓ steps through.'),
           toggleRow('bookmarks', 'Bookmarks', 'Star answers and find them again from the Bookmarks tab.'),
-          toggleRow('wordCount', 'Word counter', 'Shows how long your message is while you type.')
+          toggleRow('wordCount', 'Word counter', 'Shows how long your message is while you type.'),
+          toggleRow('selectionTools', 'Selection tools', 'Highlight text in an answer to Explain it, quote it in your reply, or save it as a prompt.'),
+          toggleRow('codeTools', 'Code block tools', 'Hover a code block to download it as a file; copy all code from a chat.')
+        )
+      ),
+      section(
+        'Organise',
+        h(
+          'div',
+          { class: 'settings-card' },
+          toggleRow('tags', 'Tags and notes', 'Give chats several tags and a private note. Tags appear in the sidebar.'),
+          toggleRow('palette', 'Command palette', 'Alt+K opens a search box for every action, prompt and saved chat.'),
+          toggleRow('compare', `Compare with ${PT.compare.other().name}`, `Adds "Also ask ${PT.compare.other().name}" next to the message box to send the same message to both, side by side.`),
+          toggleRow('stats', 'Usage stats', 'Counts your prompts per day on this computer. Never synced.')
         )
       ),
       section(
@@ -673,7 +709,7 @@
     );
   }
 
-  const RENDER = { chat: chatTab, folders: foldersTab, prompts: promptsTab, bookmarks: bookmarksTab, saved: savedTab, settings: settingsTab };
+  const RENDER = { chat: chatTab, folders: foldersTab, prompts: promptsTab, bookmarks: bookmarksTab, saved: savedTab, stats: statsTab, settings: settingsTab };
 
   // ---------- shell ----------
 

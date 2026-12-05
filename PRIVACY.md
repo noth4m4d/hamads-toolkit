@@ -1,6 +1,6 @@
 # Privacy Policy for hamad's toolkits
 
-Last updated: 1 November 2026
+Last updated: 5 December 2026
 
 hamad's toolkits ("Power Tools") is a browser extension that adds folders, bulk chat actions,
 a prompt library, bookmarks, a message queue and chat export to Gemini (gemini.google.com) and
@@ -20,6 +20,9 @@ All of the following is saved in your browser's extension storage on your comput
 - **Prompts**: the prompts you save in the prompt library.
 - **Bookmarks**: for each answer you star, the chat ID, a message ID, the chat title and the first 240 characters of the answer.
 - **Saved chats**: full copies of chats you choose to save or export, or that are saved automatically before a bulk delete if "Keep a copy before deleting" is on.
+- **Tags and notes**: the tags and private notes you add to chats, with each chat's title and ID.
+- **Usage stats**: for each day, how many prompts you sent and how many words they had. No prompt text is kept. Stats are never synced.
+- **Compare**: when you use "Also ask Gemini/ChatGPT", the message is held in storage for a moment so the other site's tab can send it, then deleted. Messages older than a minute are ignored.
 
 ## Reading chat content
 
@@ -34,8 +37,8 @@ This happens entirely inside your browser. Chat content is never sent to the dev
 
 ## Optional Chrome sync
 
-If you turn on **Settings → Sync with Chrome**, your settings, prompts, folders and bookmarks are
-also stored in Chrome's built-in sync storage. Chrome then copies them to your Google account so
+If you turn on **Settings → Sync with Chrome**, your settings, prompts, folders, bookmarks, tags and notes
+are also stored in Chrome's built-in sync storage. Chrome then copies them to your Google account so
 they appear on your other computers. Google handles this under the
 [Google Privacy Policy](https://policies.google.com/privacy). Saved chats are never synced.
 Sync is off by default and can be turned off at any time.

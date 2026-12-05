@@ -35,6 +35,24 @@ Save prompts you use often and insert them from the Prompts button above the mes
 Prompt chains and message queue
 Line up several messages and they're sent one after another, each as soon as the previous answer finishes. Prompts can have steps, and each step is sent in turn.
 
+Compare Gemini and ChatGPT
+Type once and press "Also ask ChatGPT" (or Gemini): the same message goes to both, side by side.
+
+Command palette
+Press Alt+K to search every action, prompt, saved chat and bookmark from one box.
+
+Ask about a selection
+Highlight text in an answer to explain it, quote it in your reply, or save it as a prompt.
+
+Tags and notes
+Give any chat several tags and a private note. Tags appear in the sidebar so you can find chats by topic.
+
+Code block tools
+Download any code block as a file with the right extension, or copy every code block in a chat at once.
+
+Usage stats
+See how many prompts you send each day on each site. Counted on your computer only.
+
 Chat outline
 A slim rail on the right of every chat with one mark per prompt. Hover for a preview with word count and reading time, click to jump, or use Alt+Up and Alt+Down.
 
@@ -42,7 +60,7 @@ Bookmarks
 Star any answer and find it again from the Bookmarks tab. One click takes you back to it, even in another chat.
 
 Save and export
-Save chats to a library on your computer, search inside them, or download them as Markdown, HTML, JSON, plain text or PDF.
+Save chats to a library on your computer, search inside them, or download them as Markdown, HTML, Word, JSON, plain text or PDF.
 
 Wide mode and word counter
 Make the conversation wider or full width, and see how long your message is while you type.
@@ -118,8 +136,8 @@ processed and stored locally, so declare it as follows.
 | Personal communications | No | No | — | No |
 | Location | No | No | — | No |
 | Web history | No | No | — | No |
-| User activity | No | No | — | No |
-| Website content | Yes (stored locally) | Only if the user turns on Chrome sync (bookmark snippets, to the user's own Google account) | Saving and exporting chats, bookmarks, outline | No |
+| Website content | Yes (stored locally) | Only if the user turns on Chrome sync (bookmark snippets, tags and notes, to the user's own Google account) | Saving and exporting chats, bookmarks, outline, tags | No |
+| User activity | Yes (daily prompt counts, stored locally) | No | Usage stats tab | No |
 
 **Website content** is the honest category here. When the user saves, exports or bookmarks
 something, chat text is stored in the browser. With optional Chrome sync on, bookmark snippets
@@ -144,6 +162,11 @@ travel through the user's own Chrome sync account. Nothing goes to the developer
 
 **Regions**: All regions
 
+### Firefox Add-ons (free)
+Upload `dist/hamads-toolkits-v<version>-firefox.zip` at addons.mozilla.org/developers. It's the same
+code with Firefox's add-on ID added. Needs Firefox 128 or newer. **Not yet tested in Firefox:** load it
+first via about:debugging → This Firefox → Load Temporary Add-on, and try each feature.
+
 ### Microsoft Edge Add-ons (free, same package)
 The same ZIP works in Edge. Submit it at partner.microsoft.com → Edge Add-ons, reusing this listing copy,
 the screenshots and the privacy URL. Edge reviews usually take a few working days.
@@ -159,6 +182,7 @@ the screenshots and the privacy URL. Edge reviews usually take a few working day
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.0.0 (update 2) | 2026-12-05 | Added: Compare across Gemini and ChatGPT, command palette (Alt+K), selection tools, tags and notes, code block tools, usage stats, Word export, Firefox package. | Draft |
 | 1.0.0 (update) | 2026-12-05 | Added before first submission: Undo for deletes, full-text search in saved chats, Load all chats, remembered placeholder values, self-check with copyable diagnostics, item-by-item sync merge, safe restore, lighter page scanning. Fixed: outline jumps on Gemini, bookmark star position, queue pausing on new ChatGPT chats, ChatGPT archive and ghost messages. | Draft |
 | 1.0.0 | 2026-11-01 | First public release. Gemini and ChatGPT support. Bulk select with delete, archive, save and export. Keep-a-copy-before-deleting. Folders with subfolders, pins, reordering and filter (Gemini). Prompt library with categories, placeholders, chains, import/export and a starter pack. Message queue. Chat outline. Bookmarks. Wide mode. Word counter. Saved chats library. Optional Chrome sync. Backup and restore. | Draft |
 

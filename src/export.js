@@ -228,6 +228,7 @@ ${turns}
     html: { ext: 'html', mime: 'text/html', fn: E.toHTML, label: 'HTML' },
     json: { ext: 'json', mime: 'application/json', fn: E.toJSON, label: 'JSON' },
     txt: { ext: 'txt', mime: 'text/plain', fn: E.toText, label: 'Plain text' },
+    docx: { ext: 'docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', fn: (c) => PT.docx(c), label: 'Word' },
   };
   E.FORMATS = FORMATS;
 
@@ -240,6 +241,7 @@ ${turns}
   E.downloadMany = (chats, fmt = 'md') => {
     const stamp = new Date().toISOString().slice(0, 10);
     const name = `${PT.site.name} chats ${stamp}`;
+    if (fmt === 'docx') return PT.download(`${PT.safeName(name)}.docx`, PT.docx(chats));
     if (fmt === 'json') {
       const all = chats.map((c) => JSON.parse(E.toJSON(c)));
       return PT.download(`${PT.safeName(name)}.json`, JSON.stringify(all, null, 2), 'application/json');

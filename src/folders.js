@@ -245,6 +245,14 @@
     .filter input:focus { outline: none; border-color: var(--pt-accent); }
     .filter svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); opacity: .6; pointer-events: none; }
     mark { background: none; color: var(--pt-accent); font-weight: 600; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 12px 4px calc(var(--pt-indent, 16px) - 4px); }
+    .tag {
+      height: 26px; padding: 0 10px 0 8px; gap: 4px; font-size: var(--pt-head-size, 12px); border-radius: 999px;
+      color: var(--pt-head-color, var(--pt-muted)); box-shadow: inset 0 0 0 1px var(--pt-outline);
+    }
+    .tag:hover { background: var(--pt-hover); }
+    .tag.on { background: var(--pt-accent-bg); color: var(--pt-text); box-shadow: none; }
+    .has-note { display: flex; opacity: .6; margin-left: 4px; }
   `;
   const wrap = h('div', { class: 'wrap' });
   shadow.append(style, wrap);
@@ -473,6 +481,7 @@
       }
     }
 
+    body.push(...PT.tags.sidebar(cur));
     PT.fill(wrap, head, body, h('div', { class: 'divider' }));
   };
 

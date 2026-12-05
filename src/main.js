@@ -16,6 +16,7 @@
     PT.prompts.placeChip();
     PT.layout.placeCounter();
     PT.queue.place();
+    PT.compare.place();
   };
 
   const scan = () => {
@@ -69,6 +70,7 @@
   window.addEventListener('resize', PT.debounce(scan, 100));
   // The message box grows as you type multi-line messages.
   setInterval(placeFloating, 700);
+  document.addEventListener('input', () => PT.compare.place(), true);
 
   document.addEventListener(
     'keydown',
@@ -79,6 +81,7 @@
         KeyP: () => PT.prompts.openPicker(),
         KeyS: () => PT.exporter.run('save'),
         KeyQ: () => PT.queue.open(),
+        KeyK: () => PT.palette.open(),
       };
       const fn = actions[e.code];
       if (!fn) return;
@@ -93,6 +96,7 @@
   PT.folders.render();
   PT.bulk.render();
   PT.bookmarks.resumePendingJump();
+  PT.compare.receive();
   // Give the site a moment to finish laying out its sidebar before showing the welcome card.
   setTimeout(() => PT.welcome(), 2500);
 })();

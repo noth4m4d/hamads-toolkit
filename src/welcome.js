@@ -41,6 +41,7 @@
         PT.site.folders ? feature('folder', 'Folders', 'to keep chats organised. Drag chats onto them.') : null,
         feature('prompt', 'Prompts', 'above the message box, or press Alt+P or type //.'),
         feature('star', 'Outline and bookmarks', 'to jump around long chats and star answers.'),
+        feature('keyboard', 'Alt+K', 'searches every action, prompt and saved chat.'),
         feature('settings', 'Settings', 'with the gear icon, or press Alt+T.')
       ),
       h(

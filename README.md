@@ -32,7 +32,14 @@ After editing any file, click the reload icon on the extension card, then refres
 | Save, export and print single chats | ✓ | ✓ |
 | Wide / full-width chat | ✓ | ✓ |
 | Word counter | ✓ | ✓ |
-| Optional Chrome sync (prompts, folders, bookmarks, settings) | ✓ | ✓ |
+| Compare: send one message to both sites side by side | ✓ | ✓ |
+| Command palette (Alt+K) | ✓ | ✓ |
+| Selection tools: Explain / Quote / Save as prompt | ✓ | ✓ |
+| Tags and private notes on chats | ✓ | ✓ |
+| Code block tools: download as file, copy all code | ✓ | ✓ |
+| Usage stats (local only) | ✓ | ✓ |
+| Word (.docx) export | ✓ | ✓ |
+| Optional Chrome sync (prompts, folders, bookmarks, tags, settings) | ✓ | ✓ |
 
 Prompts and settings are shared across both sites. Folders, bookmarks and saved chats are kept per site.
 
@@ -44,6 +51,7 @@ Prompts and settings are shared across both sites. Folders, bookmarks and saved 
 | `Alt+P` | Prompt library |
 | `//` | Prompt library (typed in an empty message box) |
 | `Alt+Q` | Message queue |
+| `Alt+K` | Command palette |
 | `Alt+S` | Save this chat to your library |
 | `Alt+↑` / `Alt+↓` | Previous / next prompt in this chat |
 | `Shift+click` | Select a range of chats |
@@ -70,6 +78,14 @@ Optional Chrome sync (off by default) uses `chrome.storage.sync`. See [PRIVACY.m
 | `src/bookmarks.js` | Bookmarks |
 | `src/queue.js` | Message queue / chain runner |
 | `src/panel.js` | The main panel and its tabs |
+| `src/compare.js` | Send one message to Gemini and ChatGPT |
+| `src/palette.js` | Command palette (Alt+K) |
+| `src/selection.js` | Toolbar for selected answer text |
+| `src/tags.js` | Tags and notes on chats |
+| `src/code.js` | Code block download / copy all |
+| `src/stats.js` | Local usage stats |
+| `src/docx.js` | Word export (no libraries) |
+| `src/health.js` | Self-check and diagnostics |
 | `src/welcome.js` | First-run welcome card |
 | `src/main.js` | Startup, DOM observer, keyboard shortcuts |
 
@@ -92,7 +108,7 @@ each feature on gemini.google.com and chatgpt.com, or open *Settings → Diagnos
 
 ```bash
 node scripts/make-icons.js   # regenerate icons/ (only needed if the icon design changes)
-npm run package             # checks, tests, then creates dist/hamads-toolkits-v<version>.zip
+npm run package             # checks, tests, then builds dist/*.zip for Chrome/Edge and Firefox
 ```
 
 The ZIP contains only `manifest.json`, `content.css`, `src/` and `icons/`. Store listing copy,

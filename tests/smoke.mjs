@@ -154,6 +154,74 @@ try {
     await PT.sleep(400);
     return PT.data.prompts.some((p) => p.id === 'laptop-1') || 'not merged';
   });
+  await check('command palette finds actions and prompts', async () => {
+    PT.palette.open();
+    await PT.sleep(50);
+    const input = PT.ui.root.querySelector('.pal input');
+    input.value = 'summarise';
+    input.dispatchEvent(new Event('input'));
+    const items = [...PT.ui.root.querySelectorAll('.pal-item .t')].map((e) => e.textContent);
+    PT.ui.root.querySelector('.pal-scrim').remove();
+    return items.includes('Summarise') || items.join('|');
+  });
+  await check('tags: add, list in sidebar, filter', async () => {
+    PT.tags.set('abc100002', 'Weekly meal plan', { tags: ['food', 'home'], note: 'try the soup' });
+    PT.tags.set('abc100003', 'Explain compound interest', { tags: ['money'] });
+    await PT.sleep(50);
+    const chips = [...document.getElementById('pt-sidebar').shadowRoot.querySelectorAll('.tag')].map((b) => b.textContent);
+    PT.tags.active = 'food';
+    PT.folders.render();
+    const listed = [...document.getElementById('pt-sidebar').shadowRoot.querySelectorAll('.chat .t')].map((e) => e.textContent);
+    return (chips.length === 3 && listed.includes('Weekly meal plan')) || { chips, listed };
+  });
+  await check('selection toolbar appears on answer text', async () => {
+    const p = document.querySelector('model-response p');
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    await PT.sleep(80);
+    const bar = PT.ui.root.querySelector('.sel-bar');
+    const labels = [...bar.querySelectorAll('button')].map((b) => b.textContent);
+    getSelection().removeAllRanges();
+    return (!bar.hidden && labels.includes('Explain')) || labels.join('|');
+  });
+  await check('code tools: language and copy-all', async () => {
+    const pre = document.querySelector('model-response pre');
+    pre.querySelector('code').className = 'language-python';
+    const lang = PT.code.langOf(pre);
+    await PT.code.copyAll();
+    const toast = PT.ui.root.querySelector('.toast')?.textContent || '';
+    return (lang === 'python' && /Copied \d+ code block/.test(toast)) || { lang, toast };
+  });
+  await check('Word export builds a valid .docx', async () => {
+    const c = await PT.exporter.capture();
+    const blob = PT.docx(c);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const text = new TextDecoder().decode(bytes);
+    return (bytes[0] === 0x50 && bytes[1] === 0x4b && text.includes('word/document.xml') && text.includes('Point one')) || `size ${bytes.length}`;
+  });
+  await check('usage stats count a sent prompt', async () => {
+    const ed = document.querySelector('.ql-editor');
+    ed.focus();
+    document.execCommand('insertText', false, 'count these four words');
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+    await PT.sleep(50);
+    PT.findSendButton().click();
+    await PT.sleep(300);
+    const all = await PT.stats.load();
+    const today = Object.values(all.gemini || {}).pop();
+    return (today?.prompts >= 1 && today.words >= 4) || JSON.stringify(all);
+  });
+  await check('compare: a handed-over message is typed and sent', async () => {
+    await PT.waitFor(() => !PT.isGenerating(), 5000).catch(() => {});
+    window.__sent = [];
+    await chrome.storage.local.set({ pendingCompare: { text: 'compare me', target: 'gemini', at: Date.now() } });
+    await PT.compare.receive();
+    await PT.sleep(200);
+    return window.__sent.includes('compare me') || JSON.stringify(window.__sent);
+  });
   await check('no errors after all of the above', () => (__errors.length ? __errors.join('; ') : true));
 } finally {
   await browser.close();
