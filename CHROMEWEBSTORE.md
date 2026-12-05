@@ -1,11 +1,11 @@
-# Chrome Web Store Listing: hamad's power tools
+# Chrome Web Store Listing: hamad's toolkits
 
 > Last Updated: 2026-11-01
 
 ## Store Listing
 
-**Extension Name**
-hamad's power tools
+**Extension Name** (54 characters; keywords help search)
+hamad's toolkits: folders & export for Gemini, ChatGPT
 
 **Short Description** (116 characters; must match manifest.json)
 Folders, bulk delete, a prompt library and chat export for Gemini and ChatGPT. Not affiliated with Google or OpenAI.
@@ -132,7 +132,7 @@ travel through the user's own Chrome sync account. Nothing goes to the developer
 
 ## Privacy Policy
 
-**Privacy Policy URL**: `https://TODO-github-username.github.io/power-tools/`
+**Privacy Policy URL**: `https://noth4m4d.github.io/hamads-toolkits/`
 (publish `docs/index.html` with GitHub Pages; the source text is also in `PRIVACY.md`)
 
 ## Distribution
@@ -152,8 +152,8 @@ the screenshots and the privacy URL. Edge reviews usually take a few working day
 
 **Publisher Name**: TODO
 **Contact Email**: TODO (shown publicly; must be monitored)
-**Support URL**: TODO (e.g. the GitHub repository's Issues page)
-**Homepage URL**: TODO (e.g. the GitHub repository)
+**Support URL**: https://github.com/noth4m4d/hamads-toolkits/issues
+**Homepage URL**: https://github.com/noth4m4d/hamads-toolkits
 
 ## Version History
 
@@ -177,5 +177,5 @@ None yet.
 - [ ] Fill in the publisher name, contact email and support URL above, and the email in `PRIVACY.md` and `docs/index.html`.
 - [ ] Publish `docs/` on GitHub Pages and check that the privacy URL loads.
 - [x] Take the 5 screenshots (1280×800). They are in `store-assets/`, made with demo chats.
-- [ ] Run `node scripts/package.js` and upload `dist/hamads-power-tools-v1.0.0.zip`.
+- [ ] Run `node scripts/package.js` and upload `dist/hamads-toolkits-v1.0.0.zip`.
 - [ ] Load the ZIP unpacked once and smoke-test Gemini and ChatGPT.

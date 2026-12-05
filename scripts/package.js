@@ -1,4 +1,4 @@
-// Builds dist/hamads-power-tools-v<version>.zip containing only what Chrome needs.
+// Builds dist/hamads-toolkits-v<version>.zip containing only what Chrome needs.
 // Usage: node scripts/package.js
 'use strict';
 const fs = require('fs');
@@ -15,7 +15,7 @@ for (const item of INCLUDE) {
 
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
-const out = path.join(dist, `hamads-power-tools-v${version}.zip`);
+const out = path.join(dist, `hamads-toolkits-v${version}.zip`);
 fs.rmSync(out, { force: true });
 
 if (process.platform === 'win32') {

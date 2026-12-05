@@ -1,4 +1,4 @@
-# hamad's power tools
+# hamad's toolkits
 
 A free Chrome/Edge extension that adds folders, bulk actions, a prompt library, bookmarks, a chat
 outline, a message queue and chat export to **Gemini** (gemini.google.com) and **ChatGPT**
@@ -92,7 +92,7 @@ each feature on gemini.google.com and chatgpt.com, or open *Settings → Diagnos
 
 ```bash
 node scripts/make-icons.js   # regenerate icons/ (only needed if the icon design changes)
-npm run package             # checks, tests, then creates dist/hamads-power-tools-v<version>.zip
+npm run package             # checks, tests, then creates dist/hamads-toolkits-v<version>.zip
 ```
 
 The ZIP contains only `manifest.json`, `content.css`, `src/` and `icons/`. Store listing copy,

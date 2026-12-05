@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "hamad's power tools",
+  "name": "hamad's toolkits: folders & export for Gemini, ChatGPT",
   "version": "1.0.0",
   "description": "Folders, bulk delete, a prompt library and chat export for Gemini and ChatGPT. Not affiliated with Google or OpenAI.",
   "icons": {
@@ -42,5 +42,6 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "short_name": "hamad's toolkits"
 }
