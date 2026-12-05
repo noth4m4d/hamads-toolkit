@@ -1,0 +1,203 @@
+/* Theme tokens + styles for things injected straight into the site's DOM.
+   Custom properties on <html> inherit into our shadow roots too.
+   Gemini tokens are the defaults; ChatGPT overrides follow them. */
+
+html[data-pt-theme="dark"] {
+  --pt-surface: #1e1f20;
+  --pt-surface-2: #282a2c;
+  --pt-surface-3: #333537;
+  --pt-surface-4: #3c4043;
+  --pt-text: #e3e3e3;
+  --pt-muted: #c4c7c5;
+  --pt-subtle: #8e918f;
+  --pt-outline: #444746;
+  --pt-accent: #a8c7fa;
+  --pt-on-accent: #062e6f;
+  --pt-accent-bg: rgba(168, 199, 250, 0.14);
+  --pt-danger: #f2b8b5;
+  --pt-on-danger: #601410;
+  --pt-hover: rgba(227, 227, 227, 0.08);
+  --pt-scrim: rgba(0, 0, 0, 0.6);
+  --pt-toast-bg: #e3e3e3;
+  --pt-toast-text: #1f1f1f;
+  --pt-toast-accent: #0b57d0;
+  --pt-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-pt-theme="light"] {
+  --pt-surface: #ffffff;
+  --pt-surface-2: #f0f4f9;
+  --pt-surface-3: #dde3ea;
+  --pt-surface-4: #c4c7c5;
+  --pt-text: #1f1f1f;
+  --pt-muted: #444746;
+  --pt-subtle: #747775;
+  --pt-outline: #c4c7c5;
+  --pt-accent: #0b57d0;
+  --pt-on-accent: #ffffff;
+  --pt-accent-bg: rgba(11, 87, 208, 0.09);
+  --pt-danger: #b3261e;
+  --pt-on-danger: #ffffff;
+  --pt-hover: rgba(31, 31, 31, 0.06);
+  --pt-scrim: rgba(0, 0, 0, 0.32);
+  --pt-toast-bg: #303030;
+  --pt-toast-text: #f2f2f2;
+  --pt-toast-accent: #a8c7fa;
+  --pt-shadow: 0 1px 3px rgba(0, 0, 0, 0.15), 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- ChatGPT: neutral greys, white/black primary, red for delete ---------- */
+
+html[data-pt-site="chatgpt"][data-pt-theme="dark"] {
+  --pt-surface: #2a2a2a;
+  --pt-surface-2: #303030;
+  --pt-surface-3: #3a3a3a;
+  --pt-surface-4: #454545;
+  --pt-text: #ececec;
+  --pt-muted: #b4b4b4;
+  --pt-subtle: #8f8f8f;
+  --pt-outline: #424242;
+  --pt-accent: #ffffff;
+  --pt-on-accent: #0d0d0d;
+  --pt-accent-bg: rgba(255, 255, 255, 0.1);
+  --pt-danger: #ef4444;
+  --pt-on-danger: #ffffff;
+  --pt-hover: rgba(255, 255, 255, 0.07);
+  --pt-scrim: rgba(0, 0, 0, 0.6);
+  --pt-toast-bg: #ececec;
+  --pt-toast-text: #0d0d0d;
+  --pt-toast-accent: #0d0d0d;
+  --pt-radius-lg: 20px;
+}
+
+html[data-pt-site="chatgpt"][data-pt-theme="light"] {
+  --pt-surface: #ffffff;
+  --pt-surface-2: #f4f4f4;
+  --pt-surface-3: #ececec;
+  --pt-surface-4: #e3e3e3;
+  --pt-text: #0d0d0d;
+  --pt-muted: #5d5d5d;
+  --pt-subtle: #8f8f8f;
+  --pt-outline: #e5e5e5;
+  --pt-accent: #0d0d0d;
+  --pt-on-accent: #ffffff;
+  --pt-accent-bg: rgba(0, 0, 0, 0.06);
+  --pt-danger: #dc2626;
+  --pt-on-danger: #ffffff;
+  --pt-hover: rgba(0, 0, 0, 0.05);
+  --pt-scrim: rgba(0, 0, 0, 0.3);
+  --pt-toast-bg: #0d0d0d;
+  --pt-toast-text: #ffffff;
+  --pt-toast-accent: #ffffff;
+  --pt-radius-lg: 20px;
+}
+
+/* ---------- row checkboxes (selection mode) ---------- */
+
+.pt-check {
+  display: none;
+}
+
+html.pt-selecting [data-pt-row] {
+  position: relative !important;
+  padding-left: 44px !important;
+  cursor: pointer !important;
+  border-radius: 999px;
+  transition: background-color 0.12s;
+}
+
+html.pt-selecting [data-pt-row]:hover {
+  background: var(--pt-hover) !important;
+}
+
+html.pt-selecting [data-pt-row][data-pt-selected] {
+  background: var(--pt-accent-bg) !important;
+}
+
+html.pt-selecting .pt-check {
+  display: block;
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.7;
+  pointer-events: none;
+  transition: background-color 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+html.pt-selecting [data-pt-selected] .pt-check {
+  background: var(--pt-accent);
+  border-color: var(--pt-accent);
+  opacity: 1;
+}
+
+html.pt-selecting [data-pt-selected] .pt-check::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 5px;
+  height: 10px;
+  border: solid var(--pt-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ---------- optional: hide chats that are filed in a folder ---------- */
+
+html.pt-hide-foldered:not(.pt-selecting) [data-pt-foldered] {
+  display: none !important;
+}
+
+/* ---------- chat width (Settings → Chat view) ---------- */
+
+/* Gemini: the conversation and message box use --bard-chat-window-max-width-default (760px),
+   and many blocks inside answers are capped at 708px. */
+html[data-pt-site="gemini"][data-pt-width="wide"] :is(.conversation-container, .input-area-container) {
+  max-width: 1080px !important;
+}
+html[data-pt-site="gemini"][data-pt-width="full"] :is(.conversation-container, .input-area-container) {
+  max-width: calc(100% - 48px) !important;
+}
+html[data-pt-site="gemini"][data-pt-width] .conversation-container :is(
+  user-query, p, ul, ol, h1, h2, h3, h4, h5, h6, table, pre, blockquote, hr, code-block,
+  .response-container-header, .response-container-footer, .response-footer,
+  model-response-disclaimers, thinking-overlay, .model-response-label-announcer
+) {
+  max-width: 100% !important;
+}
+
+/* ChatGPT: the thread width comes from --thread-content-max-width (48rem by default). */
+html[data-pt-site="chatgpt"][data-pt-width="wide"],
+html[data-pt-site="chatgpt"][data-pt-width="wide"] [class*="--thread-content-max-width"] {
+  --thread-content-max-width: 68rem !important;
+}
+html[data-pt-site="chatgpt"][data-pt-width="full"],
+html[data-pt-site="chatgpt"][data-pt-width="full"] [class*="--thread-content-max-width"] {
+  --thread-content-max-width: calc(100% - 3rem) !important;
+}
+
+/* ---------- flash a message after jumping to it (outline, bookmarks) ---------- */
+
+.pt-flash {
+  animation: pt-flash 1.6s ease-out;
+  border-radius: 16px;
+}
+@keyframes pt-flash {
+  0%, 30% { box-shadow: 0 0 0 3px var(--pt-accent); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+
+/* While bulk-deleting, Gemini's own menus/dialogs open for every chat.
+   Keep them working but invisible so the screen doesn't flicker. */
+html.pt-running .cdk-overlay-container,
+html.pt-running[data-pt-site="chatgpt"] [data-radix-popper-content-wrapper],
+html.pt-running[data-pt-site="chatgpt"] [role="dialog"],
+html.pt-running[data-pt-site="chatgpt"] [role="alertdialog"] {
+  opacity: 0 !important;
+}

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "hamad's power tools",
+  "version": "1.0.0",
+  "description": "Folders, bulk delete, a prompt library and chat export for Gemini and ChatGPT. Not affiliated with Google or OpenAI.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage", "unlimitedStorage"],
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*", "https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": [
+        "src/core.js",
+        "src/sites/chatgpt.js",
+        "src/ui.js",
+        "src/bulk.js",
+        "src/folders.js",
+        "src/prompts.js",
+        "src/export.js",
+        "src/layout.js",
+        "src/outline.js",
+        "src/bookmarks.js",
+        "src/queue.js",
+        "src/panel.js",
+        "src/welcome.js",
+        "src/main.js"
+      ],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

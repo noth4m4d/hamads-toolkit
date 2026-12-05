@@ -1,0 +1,88 @@
+# hamad's power tools
+
+A free Chrome/Edge extension that adds folders, bulk actions, a prompt library, bookmarks, a chat
+outline, a message queue and chat export to **Gemini** (gemini.google.com) and **ChatGPT**
+(chatgpt.com). Everything stays in your browser.
+
+Not affiliated with Google or OpenAI.
+
+## Install
+
+- **From the Chrome Web Store**: coming soon.
+- **From source**:
+  1. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+  2. Click **Load unpacked** and choose this `power-tools` folder.
+  3. Refresh Gemini or ChatGPT.
+
+After editing any file, click the reload icon on the extension card, then refresh the site.
+
+## Features
+
+| Feature | Gemini | ChatGPT |
+| --- | :---: | :---: |
+| Select chats (Shift-click for ranges) | ✓ | ✓ |
+| Bulk delete, with an optional "keep a copy first" | ✓ | ✓ |
+| Bulk archive | (no archive on Gemini) | ✓ |
+| Bulk save to library or export to one file (MD / HTML / JSON) | ✓ | ✓ |
+| Folders: drag and drop, subfolders, pins, reorder, filter | ✓ | (uses ChatGPT Projects) |
+| Prompt library: placeholders, categories, import/export, starter pack | ✓ | ✓ |
+| Prompt chains and message queue | ✓ | ✓ |
+| Chat outline (jump between prompts) | ✓ | ✓ |
+| Bookmarks (star answers, jump back) | ✓ | ✓ |
+| Save, export and print single chats | ✓ | ✓ |
+| Wide / full-width chat | ✓ | ✓ |
+| Word counter | ✓ | ✓ |
+| Optional Chrome sync (prompts, folders, bookmarks, settings) | ✓ | ✓ |
+
+Prompts and settings are shared across both sites. Folders, bookmarks and saved chats are kept per site.
+
+## Shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `Alt+T` | Open Power Tools |
+| `Alt+P` | Prompt library |
+| `//` | Prompt library (typed in an empty message box) |
+| `Alt+Q` | Message queue |
+| `Alt+S` | Save this chat to your library |
+| `Alt+↑` / `Alt+↓` | Previous / next prompt in this chat |
+| `Shift+click` | Select a range of chats |
+| `Esc` | Leave selection mode |
+
+## Privacy
+
+There are no servers, analytics or network requests. Data lives in `chrome.storage.local`.
+Optional Chrome sync (off by default) uses `chrome.storage.sync`. See [PRIVACY.md](PRIVACY.md).
+
+## Code layout
+
+| File | What it does |
+| --- | --- |
+| `src/core.js` | Shared helpers, storage and sync, icons, and the Gemini page selectors (the default site) |
+| `src/sites/chatgpt.js` | ChatGPT page selectors; overrides the Gemini defaults on chatgpt.com |
+| `src/ui.js` | Dialogs, forms, menus, snackbars (shadow DOM) |
+| `src/bulk.js` | Selection mode; bulk delete, archive, save and export |
+| `src/folders.js` | Folders and the sidebar section |
+| `src/prompts.js` | Prompt library, Prompts button, quick picker, chains, import/export |
+| `src/export.js` | Converting chats to Markdown/HTML/JSON, saved-chat library |
+| `src/layout.js` | Chat width and word counter |
+| `src/outline.js` | Chat outline rail |
+| `src/bookmarks.js` | Bookmarks |
+| `src/queue.js` | Message queue / chain runner |
+| `src/panel.js` | The main panel and its tabs |
+| `src/welcome.js` | First-run welcome card |
+| `src/main.js` | Startup, DOM observer, keyboard shortcuts |
+
+If a site changes its page and something stops working, check the selectors at the top of
+`src/core.js` (Gemini) or `src/sites/chatgpt.js` (ChatGPT) first.
+
+## Building a release
+
+```bash
+node scripts/make-icons.js   # regenerate icons/ (only needed if the icon design changes)
+node scripts/package.js      # creates dist/hamads-power-tools-v<version>.zip
+```
+
+The ZIP contains only `manifest.json`, `content.css`, `src/` and `icons/`. Store listing copy,
+permission justifications and the release checklist are in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
+The privacy policy page for GitHub Pages is `docs/index.html`.
