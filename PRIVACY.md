@@ -67,4 +67,4 @@ date. Any change to what is stored or shared will also be noted in the extension
 
 ## Contact
 
-Questions about privacy: **TODO: add contact email**
+Questions about privacy: **hello@h4m4d.com**

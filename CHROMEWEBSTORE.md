@@ -173,8 +173,8 @@ the screenshots and the privacy URL. Edge reviews usually take a few working day
 
 ## Developer Info
 
-**Publisher Name**: TODO
-**Contact Email**: TODO (shown publicly; must be monitored)
+**Publisher Name**: hamad
+**Contact Email**: hello@h4m4d.com (shown publicly; must be monitored)
 **Support URL**: https://github.com/noth4m4d/hamads-toolkit/issues
 **Homepage URL**: https://github.com/noth4m4d/hamads-toolkit
 
@@ -198,8 +198,8 @@ the screenshots and the privacy URL. Edge reviews usually take a few working day
 None yet.
 
 ## Pre-submission checklist
-- [ ] Fill in the publisher name, contact email and support URL above, and the email in `PRIVACY.md` and `docs/index.html`.
-- [ ] Publish `docs/` on GitHub Pages and check that the privacy URL loads.
+- [x] Fill in the publisher name, contact email and support URL above, and the email in `PRIVACY.md` and `docs/index.html`.
+- [x] Publish `docs/` on GitHub Pages and check that the privacy URL loads.
 - [x] Take the 5 screenshots (1280×800). They are in `store-assets/`, made with demo chats.
 - [ ] Run `node scripts/package.js` and upload `dist/hamads-toolkit-v1.0.0.zip`.
 - [ ] Load the ZIP unpacked once and smoke-test Gemini and ChatGPT.
