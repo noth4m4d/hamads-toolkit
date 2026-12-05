@@ -1,0 +1,15 @@
+{
+  "name": "power-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development scripts for the Power Tools browser extension. The extension itself has no dependencies.",
+  "scripts": {
+    "test": "node tests/sync-merge.test.js && node tests/smoke.mjs",
+    "check": "node scripts/check.js",
+    "icons": "node scripts/make-icons.js",
+    "package": "node scripts/check.js && npm test && node scripts/package.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

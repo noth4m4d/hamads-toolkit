@@ -318,6 +318,7 @@ ${turns}
     const words = c.turns.reduce((n, t) => n + t.md.split(/\s+/).filter(Boolean).length, 0);
     const meta = { id, chatId: c.chatId, title: c.title, url: c.url, savedAt: Date.now(), messages: c.turns.length, words, site: PT.site.id };
     await chrome.storage.local.set({ [snapKey(id)]: c });
+    searchCache.delete(id);
     PT.data.saved = [meta, ...PT.data.saved.filter((s) => s.id !== id)];
     PT.persist('saved');
     PT.emit('data');
@@ -356,17 +357,35 @@ ${turns}
   };
 
   E.removeSaved = async (meta) => {
-    const ok = await PT.ui.confirm({
-      title: `Remove "${meta.title}"?`,
-      message: `This deletes the saved copy from Power Tools. The chat in ${PT.site.name} is not affected.`,
-      confirmLabel: 'Remove',
-      danger: true,
-      glyph: 'delete',
-    });
-    if (!ok) return;
+    const snapshot = await E.loadSnapshot(meta.id);
     await chrome.storage.local.remove(snapKey(meta.id));
-    PT.data.saved = PT.data.saved.filter((s) => s.id !== meta.id);
-    PT.persist('saved');
-    PT.emit('data');
+    searchCache.delete(meta.id);
+    PT.withUndo('saved', `Removed the saved copy of "${meta.title}"`, () => {
+      PT.data.saved = PT.data.saved.filter((s) => s.id !== meta.id);
+    }, { onUndo: () => snapshot && chrome.storage.local.set({ [snapKey(meta.id)]: snapshot }) });
+  };
+
+  // ---------- full-text search of saved chats ----------
+  // Saved chats live in separate storage keys; load their text once, on the first search.
+  const searchCache = new Map(); // id -> lower-cased text
+  E.searchSaved = async (q) => {
+    q = q.toLowerCase().trim();
+    if (!q) return null;
+    const missingIds = PT.data.saved.map((m) => m.id).filter((id) => !searchCache.has(id));
+    if (missingIds.length) {
+      const got = await chrome.storage.local.get(missingIds.map(snapKey));
+      for (const id of missingIds) {
+        const c = got[snapKey(id)];
+        searchCache.set(id, c ? (c.title + '\n' + c.turns.map((t) => t.md).join('\n')).toLowerCase() : '');
+      }
+    }
+    return new Set(PT.data.saved.filter((m) => m.title.toLowerCase().includes(q) || searchCache.get(m.id)?.includes(q)).map((m) => m.id));
+  };
+  E.snippetFor = (id, q) => {
+    const text = searchCache.get(id);
+    q = q.toLowerCase().trim();
+    const i = text ? text.indexOf(q) : -1;
+    if (i < 0) return '';
+    return (i > 40 ? '…' : '') + text.slice(Math.max(0, i - 40), i + q.length + 80).replace(/\s+/g, ' ') + '…';
   };
 })();

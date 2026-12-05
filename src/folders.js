@@ -93,23 +93,13 @@
   F.pickColor = (anchor, f) =>
     PT.ui.menu(anchor, COLORS.map((c, i) => ({ label: COLOR_NAMES[i], swatch: c, onClick: () => F.setColor(f, c) })));
 
-  F.remove = async (f) => {
-    const ok = await PT.ui.confirm({
-      title: `Delete "${f.name}"?`,
-      message: f.chats.length
-        ? `The ${plural(f.chats.length, 'chat')} inside won't be deleted. They'll just leave this folder.`
-        : 'This folder is empty.',
-      confirmLabel: 'Delete folder',
-      danger: true,
-      glyph: 'delete',
+  // No "are you sure?": the chats inside are never deleted, and Undo brings the folder back.
+  F.remove = (f) =>
+    PT.withUndo('folders', `Deleted folder "${f.name}"${f.chats.length ? `. Its ${plural(f.chats.length, 'chat')} are still in your chat list.` : ''}`, () => {
+      // Subfolders move up a level rather than disappearing.
+      for (const x of list()) if (x.parentId === f.id) x.parentId = null;
+      PT.data.folders = list().filter((x) => x.id !== f.id);
     });
-    if (!ok) return;
-    // Subfolders move up a level rather than disappearing.
-    for (const x of list()) if (x.parentId === f.id) x.parentId = null;
-    PT.data.folders = list().filter((x) => x.id !== f.id);
-    save();
-    PT.ui.toast(`Deleted folder "${f.name}"`);
-  };
 
   F.toggle = (f) => {
     f.open = !f.open;

@@ -238,6 +238,26 @@ PT.persist = (name) => {
   });
 };
 
+// Run a destructive change to one of the lists, then offer Undo in a snackbar.
+PT.withUndo = (name, message, change, { onUndo } = {}) => {
+  const before = JSON.parse(JSON.stringify(PT.data[name]));
+  change();
+  PT.persist(name);
+  PT.emit('data');
+  PT.ui.toast(message, {
+    duration: 8000,
+    action: {
+      label: 'Undo',
+      fn: async () => {
+        await onUndo?.();
+        PT.data[name] = before;
+        PT.persist(name);
+        PT.emit('data');
+      },
+    },
+  });
+};
+
 PT.setSetting = (key, value) => {
   PT.data.settings[key] = value;
   PT.persist('settings');

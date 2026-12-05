@@ -54,10 +54,10 @@
     PT.ui.toast('Answer bookmarked', { action: { label: 'View all', fn: () => PT.panel.open('bookmarks') } });
   };
 
-  B.remove = (b) => {
-    PT.data.bookmarks = list().filter((x) => x.id !== b.id);
-    save();
-  };
+  B.remove = (b) =>
+    PT.withUndo('bookmarks', 'Bookmark removed', () => {
+      PT.data.bookmarks = list().filter((x) => x.id !== b.id);
+    });
 
   // Find the message on the page, loading older messages if needed, then scroll to it.
   async function reveal(b) {

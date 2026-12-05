@@ -130,18 +130,10 @@
     return p;
   };
 
-  P.remove = async (p) => {
-    const ok = await PT.ui.confirm({
-      title: `Delete "${p.title}"?`,
-      message: 'This prompt will be removed from your library.',
-      confirmLabel: 'Delete',
-      danger: true,
-      glyph: 'delete',
+  P.remove = (p) =>
+    PT.withUndo('prompts', `Deleted prompt "${p.title}"`, () => {
+      PT.data.prompts = list().filter((x) => x.id !== p.id);
     });
-    if (!ok) return;
-    PT.data.prompts = list().filter((x) => x.id !== p.id);
-    save();
-  };
 
   P.togglePin = (p) => {
     p.pinned = !p.pinned;
@@ -155,10 +147,18 @@
     const r = await PT.ui.form({
       title: p.title,
       desc: 'Fill in the blanks for this prompt.',
-      fields: vars.map((v) => ({ name: v, label: v, multiline: /text|content|article|code|notes|body/i.test(v), rows: 4 })),
+      fields: vars.map((v) => ({
+        name: v,
+        label: v,
+        value: p.lastVars?.[v] || '',
+        multiline: /text|content|article|code|notes|body/i.test(v),
+        rows: 4,
+      })),
       submitLabel: 'Continue',
     });
     if (!r) return null;
+    // Remember short answers (a language, a topic) for next time; long pasted text is not kept.
+    p.lastVars = Object.fromEntries(Object.entries(r).filter(([, val]) => val.length <= 80));
     return p.text.replace(VAR_RE, (_, name) => r[name] ?? '');
   };
 

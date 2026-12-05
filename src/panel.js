@@ -51,6 +51,13 @@
     .item .acts .icon-btn:hover { color: var(--pt-text); }
     .badge-del { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--pt-danger) 18%, transparent); color: var(--pt-danger); margin-left: 6px; flex: none; }
     .toolbar select { height: 40px; border-radius: 999px; }
+    .diag { display: grid; gap: 6px; margin-top: 12px; }
+    .diag-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .diag-row .mark { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+    .diag-row.ok .mark { background: color-mix(in srgb, #34a853 25%, transparent); color: #34a853; }
+    .diag-row.bad .mark { background: color-mix(in srgb, var(--pt-danger) 25%, transparent); color: var(--pt-danger); }
+    .diag-row.na { color: var(--pt-subtle); }
+    .diag-row.na .mark { background: var(--pt-surface-3); }
 
     .folder-card { background: var(--pt-surface-2); border-radius: 20px; padding: 8px; }
     .folder-card + .folder-card { margin-top: 8px; }
@@ -167,7 +174,13 @@
           'div',
           { class: 'card' },
           h('div', { class: 'muted' }, `Pick chats in the sidebar, then save or export them all at once, ${PT.site.archive ? 'archive them, ' : ''}${PT.site.folders ? 'move them into a folder, ' : ''}or delete them. Shift-click selects a range.${PT.site.folders && PT.site.nativeDrag ? ' You can also drag any chat onto a folder.' : ''}`),
-          h('div', { class: 'row-actions' }, btn('filled', 'checklist', 'Select chats', thenClose(() => PT.bulk.setMode(true))))
+          h(
+            'div',
+            { class: 'row-actions' },
+            btn('filled', 'checklist', 'Select chats', thenClose(() => PT.bulk.setMode(true))),
+            btn('tonal', 'download', 'Load all chats', thenClose(() => PT.bulk.loadAll()))
+          ),
+          h('p', { class: 'hint' }, `${PT.site.name} only shows recent chats until you scroll. "Load all chats" scrolls the sidebar for you so bulk actions can reach older ones.`)
         )
       ),
       PT.data.settings.queue
@@ -328,10 +341,11 @@
     ];
   }
 
-  function savedList() {
+  // matches: ids from a full-text search (null = no search yet, show title matches).
+  function savedList(matches = null) {
     const E = PT.exporter;
     const q = query.saved.toLowerCase().trim();
-    const items = PT.data.saved.filter((s) => !q || s.title.toLowerCase().includes(q));
+    const items = PT.data.saved.filter((s) => !q || (matches ? matches.has(s.id) : s.title.toLowerCase().includes(q)));
     if (!PT.data.saved.length)
       return emptyState('bookmark', 'No saved chats yet', `Save a copy of any chat to keep it here, even if you delete it from ${PT.site.name} later.`, null);
     if (!items.length) return h('div', { class: 'empty-state' }, 'No saved chats match your search.');
@@ -343,6 +357,7 @@
           'div',
           { class: 'main' },
           h('div', { class: 't' }, s.title, s.deleted ? h('span', { class: 'badge-del' }, `Deleted from ${PT.site.name}`) : null),
+          q && matches && !s.title.toLowerCase().includes(q) ? h('div', { class: 'preview' }, E.snippetFor(s.id, q)) : null,
           h('div', { class: 's' }, `Saved ${PT.fmtDate(s.savedAt)} · ${plural(s.messages, 'message')} · ${s.words.toLocaleString()} words`)
         ),
         h(
@@ -364,12 +379,20 @@
 
   function savedTab() {
     const listEl = h('div', null, savedList());
-    const search = h('input', { type: 'search', placeholder: 'Search saved chats', 'aria-label': 'Search saved chats', 'data-k': 'saved-search' });
+    const search = h('input', { type: 'search', placeholder: 'Search titles and full text', 'aria-label': 'Search saved chats', 'data-k': 'saved-search' });
     search.value = query.saved;
+    let seq = 0;
+    const runSearch = PT.debounce(async () => {
+      const mine = ++seq;
+      const matches = await PT.exporter.searchSaved(query.saved);
+      if (mine === seq) PT.fill(listEl, savedList(matches));
+    }, 200);
     search.addEventListener('input', () => {
       query.saved = search.value;
-      listEl.replaceChildren(...[savedList()].flat());
+      PT.fill(listEl, savedList());
+      runSearch();
     });
+    if (query.saved) runSearch();
     const usage = h('p', { class: 'hint', style: 'margin:16px 4px 0' });
     chrome.storage.local.getBytesInUse(null).then((b) => (usage.textContent = `Power Tools is using ${(b / 1048576).toFixed(b > 1048576 ? 1 : 2)} MB on this computer.`)).catch(() => {});
     return [
@@ -584,6 +607,22 @@
           'div',
           { class: 'settings-card' },
           syncRow()
+        )
+      ),
+      section(
+        'Diagnostics',
+        h(
+          'div',
+          { class: 'card' },
+          h('div', { class: 'muted' }, `Checks that Power Tools can still find what it needs on this ${PT.site.name} page. If something shows a cross, ${PT.site.name} has probably changed its layout.`),
+          h(
+            'div',
+            { class: 'diag' },
+            PT.health.run().map((r) =>
+              h('div', { class: `diag-row ${r.ok === true ? 'ok' : r.ok === false ? 'bad' : 'na'}` }, h('span', { class: 'mark' }, r.ok === true ? '✓' : r.ok === false ? '✕' : '–'), r.label, r.ok === null ? h('small', null, ' (not on this page)') : null)
+            )
+          ),
+          h('div', { class: 'row-actions' }, btn('tonal', 'copy', 'Copy diagnostics', () => PT.health.copy()), h('span', { class: 'hint', style: 'margin:0;align-self:center' }, 'No chat content is included.'))
         )
       ),
       section(

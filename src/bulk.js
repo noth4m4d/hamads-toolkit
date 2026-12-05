@@ -280,6 +280,29 @@
 
   const selectedItems = () => [...B.selected.entries()];
 
+  // The sites only show recent chats until you scroll the sidebar. Scroll it to the bottom
+  // repeatedly until the list stops growing.
+  B.loadAll = async () => {
+    const first = PT.findRows()[0];
+    if (!first) return PT.ui.toast("Couldn't find the chat list.", { tone: 'error' });
+    const sc = PT.scrollParent(PT.findRows().at(-1));
+    const start = sc.scrollTop;
+    const busy = PT.ui.toast('Loading all chats…', { duration: 0, busy: true });
+    let last = -1;
+    let stable = 0;
+    for (let i = 0; i < 300 && stable < 3; i++) {
+      sc.scrollTop = sc.scrollHeight;
+      await PT.sleep(700);
+      const n = PT.findRows().length;
+      stable = n === last ? stable + 1 : 0;
+      last = n;
+    }
+    sc.scrollTop = start;
+    busy.close();
+    B.decorate(PT.findRows());
+    PT.ui.toast(`Loaded ${plural(last, 'chat')}`, B.selecting ? {} : { action: { label: 'Select chats', fn: () => B.setMode(true) } });
+  };
+
   // ---------- delete (optionally saving a copy first) ----------
 
   B.deleteSelected = async () => {
