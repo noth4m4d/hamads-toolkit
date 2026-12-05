@@ -1,4 +1,4 @@
-# hamad's toolkits
+# hamad's toolkit
 
 A free Chrome/Edge extension that adds folders, bulk actions, a prompt library, bookmarks, a chat
 outline, a message queue and chat export to **Gemini** (gemini.google.com) and **ChatGPT**

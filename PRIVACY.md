@@ -1,8 +1,8 @@
-# Privacy Policy for hamad's toolkits
+# Privacy Policy for hamad's toolkit
 
 Last updated: 5 December 2026
 
-hamad's toolkits ("Power Tools") is a browser extension that adds folders, bulk chat actions,
+hamad's toolkit ("Power Tools") is a browser extension that adds folders, bulk chat actions,
 a prompt library, bookmarks, a message queue and chat export to Gemini (gemini.google.com) and
 ChatGPT (chatgpt.com). It is not affiliated with Google or OpenAI.
 

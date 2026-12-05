@@ -1,6 +1,6 @@
 // Builds the store packages, containing only what the browser needs:
-//   dist/hamads-toolkits-v<version>.zip          Chrome Web Store and Microsoft Edge Add-ons
-//   dist/hamads-toolkits-v<version>-firefox.zip  Firefox Add-ons (adds Firefox's add-on ID to the manifest)
+//   dist/hamads-toolkit-v<version>.zip          Chrome Web Store and Microsoft Edge Add-ons
+//   dist/hamads-toolkit-v<version>-firefox.zip  Firefox Add-ons (adds Firefox's add-on ID to the manifest)
 // Usage: node scripts/package.js
 'use strict';
 const fs = require('fs');
@@ -35,7 +35,7 @@ function zipDir(dir, out) {
 }
 
 // Chrome / Edge: the project folder as it is.
-zipDir(root, path.join(dist, `hamads-toolkits-v${manifest.version}.zip`));
+zipDir(root, path.join(dist, `hamads-toolkit-v${manifest.version}.zip`));
 
 // Firefox: same files, plus the add-on ID Firefox requires. Firefox 128+ supports everything used
 // here (Manifest V3 content scripts, chrome.storage.local/sync, unlimitedStorage).
@@ -44,10 +44,10 @@ try {
   for (const item of FILES) fs.cpSync(path.join(root, item), path.join(stage, item), { recursive: true });
   const ff = {
     ...manifest,
-    browser_specific_settings: { gecko: { id: 'hamads-toolkits@noth4m4d.github.io', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] } } },
+    browser_specific_settings: { gecko: { id: 'hamads-toolkit@noth4m4d.github.io', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] } } },
   };
   fs.writeFileSync(path.join(stage, 'manifest.json'), JSON.stringify(ff, null, 2) + '\n');
-  zipDir(stage, path.join(dist, `hamads-toolkits-v${manifest.version}-firefox.zip`));
+  zipDir(stage, path.join(dist, `hamads-toolkit-v${manifest.version}-firefox.zip`));
 } finally {
   fs.rmSync(stage, { recursive: true, force: true });
 }
