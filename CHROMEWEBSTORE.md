@@ -18,7 +18,10 @@ Organise and speed up your Gemini and ChatGPT chats: folders, bulk delete and ex
 WHAT YOU GET
 
 Select many chats at once
-Tick chats in the sidebar (Shift-click for a range), then delete them, archive them (ChatGPT), save them, or export them all into one file. A progress bar shows what's happening and you can stop at any time.
+Tick chats in the sidebar (Shift-click for a range), then delete them, archive them (ChatGPT), save them, or export them all into one file. "Load all chats" pulls in older chats first. A progress bar shows what's happening and you can stop at any time.
+
+Undo
+Deleted a folder, prompt or bookmark by mistake? Every delete has an Undo button.
 
 Keep a copy before deleting
 Turn on "Keep a copy before deleting" and every chat is saved to your Saved chats library before it's removed. It works like a recycle bin.
@@ -39,7 +42,7 @@ Bookmarks
 Star any answer and find it again from the Bookmarks tab. One click takes you back to it, even in another chat.
 
 Save and export
-Save chats to a library on your computer, or download them as Markdown, HTML, JSON, plain text or PDF.
+Save chats to a library on your computer, search inside them, or download them as Markdown, HTML, JSON, plain text or PDF.
 
 Wide mode and word counter
 Make the conversation wider or full width, and see how long your message is while you type.
@@ -134,8 +137,16 @@ travel through the user's own Chrome sync account. Nothing goes to the developer
 
 ## Distribution
 
-**Visibility**: Public
+**Plan: unlisted beta first, then public.**
+1. Submit as **Unlisted**: only people with the link can install it.
+2. Use it yourself and give the link to 3–5 people for about 2 weeks. Ask them to use *Settings → Diagnostics → Copy diagnostics* when something breaks.
+3. Fix what breaks, bump the version, then switch visibility to **Public**.
+
 **Regions**: All regions
+
+### Microsoft Edge Add-ons (free, same package)
+The same ZIP works in Edge. Submit it at partner.microsoft.com → Edge Add-ons, reusing this listing copy,
+the screenshots and the privacy URL. Edge reviews usually take a few working days.
 
 ## Developer Info
 
@@ -148,6 +159,7 @@ travel through the user's own Chrome sync account. Nothing goes to the developer
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.0.0 (update) | 2026-12-05 | Added before first submission: Undo for deletes, full-text search in saved chats, Load all chats, remembered placeholder values, self-check with copyable diagnostics, item-by-item sync merge, safe restore, lighter page scanning. Fixed: outline jumps on Gemini, bookmark star position, queue pausing on new ChatGPT chats, ChatGPT archive and ghost messages. | Draft |
 | 1.0.0 | 2026-11-01 | First public release. Gemini and ChatGPT support. Bulk select with delete, archive, save and export. Keep-a-copy-before-deleting. Folders with subfolders, pins, reordering and filter (Gemini). Prompt library with categories, placeholders, chains, import/export and a starter pack. Message queue. Chat outline. Bookmarks. Wide mode. Word counter. Saved chats library. Optional Chrome sync. Backup and restore. | Draft |
 
 ## Review Notes

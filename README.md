@@ -76,11 +76,23 @@ Optional Chrome sync (off by default) uses `chrome.storage.sync`. See [PRIVACY.m
 If a site changes its page and something stops working, check the selectors at the top of
 `src/core.js` (Gemini) or `src/sites/chatgpt.js` (ChatGPT) first.
 
+## Testing
+
+```bash
+npm install     # once: installs playwright-core (uses your installed Chrome, no browser download)
+npm test        # sync merge unit tests + a 17-step smoke test on a mock Gemini page
+npm run check   # files present, scripts parse, versions match
+```
+
+The mock page is `tests/mock/gemini.html`. When Gemini changes its page, update the mock alongside
+the selectors in `src/core.js`. Real-site checks still need a person: reload the extension and try
+each feature on gemini.google.com and chatgpt.com, or open *Settings → Diagnostics*.
+
 ## Building a release
 
 ```bash
 node scripts/make-icons.js   # regenerate icons/ (only needed if the icon design changes)
-node scripts/package.js      # creates dist/hamads-power-tools-v<version>.zip
+npm run package             # checks, tests, then creates dist/hamads-power-tools-v<version>.zip
 ```
 
 The ZIP contains only `manifest.json`, `content.css`, `src/` and `icons/`. Store listing copy,
