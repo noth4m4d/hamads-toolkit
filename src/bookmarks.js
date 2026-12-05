@@ -163,7 +163,9 @@
       hovered = t;
       const r = (t.el.getClientRects().length ? t.el : t.box).getBoundingClientRect();
       star.hidden = false;
-      star.style.left = `${Math.round(Math.min(r.right - 40, innerWidth - 48))}px`;
+      // Stay clear of the outline rail on the right edge.
+      const rail = PT.ui.root.querySelector('.rail:not([hidden])')?.getBoundingClientRect();
+      star.style.left = `${Math.round(Math.min(r.right - 40, innerWidth - 48, rail ? rail.left - 40 : Infinity))}px`;
       star.style.top = `${Math.round(Math.max(8, r.top + 4))}px`;
       paintStar();
       requestAnimationFrame(() => star.classList.add('show'));

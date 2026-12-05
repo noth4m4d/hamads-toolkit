@@ -15,7 +15,8 @@
       label: 'Chat menu (used by delete and archive)',
       core: true,
       run: () => {
-        const row = PT.findRows()[0];
+        // Only checkable while the sidebar is open: collapsed sidebars don't render the menu buttons.
+        const row = PT.findRows().find(PT.visible);
         return row ? !!PT.findMenuButton(row) : null;
       },
     },
