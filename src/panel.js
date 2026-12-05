@@ -466,11 +466,7 @@
           glyph: 'upload',
         });
         if (!ok) return;
-        await chrome.storage.local.clear();
-        await chrome.storage.local.set(json.data);
-        await PT.loadData();
-        PT.emit('data');
-        PT.ui.toast('Backup restored');
+        await replaceAll(json.data, 'Backup restored');
       } catch (err) {
         PT.ui.toast(err.message || 'Could not read that file.', { tone: 'error' });
       }
@@ -488,10 +484,34 @@
       glyph: 'delete',
     });
     if (!ok) return;
-    await chrome.storage.local.clear();
-    await PT.loadData();
-    PT.emit('data');
-    PT.ui.toast('Power Tools has been reset');
+    await replaceAll({}, 'Power Tools has been reset');
+  }
+
+  // Swap all stored data for `next`. If writing fails, put the old data back; afterwards, offer Undo.
+  async function replaceAll(next, doneMessage) {
+    const before = await chrome.storage.local.get(null);
+    const swap = async (data) => {
+      await chrome.storage.local.clear();
+      if (Object.keys(data).length) await chrome.storage.local.set(data);
+      await PT.loadData();
+      PT.emit('data');
+    };
+    try {
+      await swap(next);
+    } catch (err) {
+      await swap(before).catch(() => {});
+      throw new Error(`Nothing was changed: ${err.message}`);
+    }
+    PT.ui.toast(doneMessage, {
+      duration: 20000,
+      action: {
+        label: 'Undo',
+        fn: async () => {
+          await swap(before);
+          PT.ui.toast('Your previous data is back');
+        },
+      },
+    });
   }
 
   function settingsTab() {

@@ -33,21 +33,31 @@
       PT.queue.onNavigate();
       PT.folders.render();
       PT.panel.refresh();
+      healthSoon();
     }
     PT.outline.update();
     placeFloating();
     PT.bulk.placeBar();
   };
 
+  // The page changes constantly while an answer streams in. Re-check at most every 200ms normally
+  // and once a second while the site is writing, so Power Tools never slows the page down.
   let queued = false;
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
     setTimeout(() => {
       queued = false;
-      scan();
-    }, 200);
+      (window.requestIdleCallback || ((fn) => fn()))(scan, { timeout: 500 });
+    }, PT.isGenerating() ? 1000 : 200);
   }).observe(document.body, { childList: true, subtree: true });
+
+  // Self-check a few seconds after load and after each page change.
+  const healthSoon = PT.debounce(() => PT.health.watch(), 6000);
+  setTimeout(() => {
+    PT.health.watch();
+    healthSoon();
+  }, 8000);
 
   PT.on('data', () => {
     scan();

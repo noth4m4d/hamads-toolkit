@@ -193,6 +193,8 @@ let KEYS = {};
 const siteKey = (k) => (PT.site.id === 'gemini' ? k : `${PT.site.id}:${k}`);
 // What optional Chrome sync carries (saved chats are too large and stay on this computer).
 const SYNCED = ['settings', 'prompts', 'folders', 'bookmarks'];
+const LISTS = ['prompts', 'folders', 'bookmarks']; // synced item by item
+const TOMB_DAYS = 90; // how long a deletion is remembered so other computers can catch up
 
 PT.loadData = async () => {
   KEYS = {
@@ -202,11 +204,13 @@ PT.loadData = async () => {
     saved: siteKey('savedIndex'),
     bookmarks: siteKey('bookmarks'),
   };
-  const r = await chrome.storage.local.get([...Object.values(KEYS), 'syncEnabled', 'syncStamps']);
+  const r = await chrome.storage.local.get([...Object.values(KEYS), 'syncEnabled', 'syncStamps', 'syncTomb']);
   PT.data.settings = { ...PT.DEFAULTS, ...(r.settings || {}) };
   for (const name of ['folders', 'prompts', 'saved', 'bookmarks']) PT.data[name] = r[KEYS[name]] || [];
   PT.sync.enabled = !!r.syncEnabled;
   PT.sync.stamps = r.syncStamps || {};
+  PT.sync.tomb = r.syncTomb || {};
+  for (const name of LISTS) PT.sync.snapshot(name);
   if (PT.sync.enabled) await PT.sync.pullAll();
 };
 
@@ -250,6 +254,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   for (const [name, key] of Object.entries(KEYS)) {
     if (!(key in changes)) continue;
     PT.data[name] = normalise(name, changes[key].newValue);
+    if (LISTS.includes(name)) PT.sync.snapshot(name);
     touched = true;
   }
   if (touched) PT.emit('data');
@@ -258,23 +263,58 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // ---------- optional Chrome sync ----------
 // Chrome sync limits: 8 KB per item, ~100 KB total, 120 writes a minute. Each synced value is stored
 // as JSON split into small chunks: `s:<key>` = { n, ts } plus `s:<key>:0..n-1`.
+//
+// Lists (prompts, folders, bookmarks) merge item by item, so editing on two computers keeps both
+// sets of changes: every item carries `_t` (when it last changed here) and deletions are remembered
+// as tombstones for TOMB_DAYS. Settings are small and simply take the newest copy.
 PT.sync = {
   enabled: false,
-  stamps: {}, // { [storageKey]: last local change time }
+  stamps: {}, // { [storageKey]: last local change time } — used for settings
+  tomb: {}, // { [storageKey]: { [itemId]: deletedAt } }
+  prev: {}, // { [name]: Map(id -> JSON) } of the last saved state, to spot what changed
   CHUNK: 3000,
   LIMIT: 95000,
   pending: new Set(),
 
+  snapshot(name) {
+    this.prev[name] = new Map((PT.data[name] || []).map((x) => [x.id, JSON.stringify({ ...x, _t: undefined })]));
+  },
+
+  // Stamp changed items and remember deleted ones, comparing with the last saved state.
+  stampChanges(name) {
+    const key = KEYS[name];
+    const now = Date.now();
+    const before = this.prev[name] || new Map();
+    const seen = new Set();
+    for (const x of PT.data[name]) {
+      if (!x.id) continue;
+      seen.add(x.id);
+      const json = JSON.stringify({ ...x, _t: undefined });
+      if (before.get(x.id) !== json) x._t = now;
+    }
+    const tomb = (this.tomb[key] ||= {});
+    for (const id of before.keys()) if (!seen.has(id)) tomb[id] = now;
+    const cutoff = now - TOMB_DAYS * 86400000;
+    for (const [id, t] of Object.entries(tomb)) if (t < cutoff || seen.has(id)) delete tomb[id];
+    this.snapshot(name);
+  },
+
   touch(name) {
     const key = KEYS[name];
+    if (LISTS.includes(name)) this.stampChanges(name);
     this.stamps[key] = Date.now();
-    chrome.storage.local.set({ syncStamps: this.stamps }).catch(() => {});
+    chrome.storage.local.set({ syncStamps: this.stamps, syncTomb: this.tomb }).catch(() => {});
     if (!this.enabled) return;
     this.pending.add(name);
     this.flushSoon();
   },
 
   flushSoon: PT.debounce(() => PT.sync.flush(), 2000),
+
+  payload(name) {
+    const key = KEYS[name];
+    return LISTS.includes(name) ? { items: PT.data[name], tomb: this.tomb[key] || {} } : { value: PT.data[name] };
+  },
 
   async flush() {
     if (!this.enabled || !PT.alive()) return;
@@ -286,9 +326,9 @@ PT.sync = {
       const current = await chrome.storage.sync.get(null);
       for (const name of names) {
         const key = KEYS[name];
-        const text = JSON.stringify(PT.data[name]);
+        const text = JSON.stringify(this.payload(name));
         const n = Math.max(1, Math.ceil(text.length / this.CHUNK));
-        items[`s:${key}`] = { n, ts: this.stamps[key] || Date.now() };
+        items[`s:${key}`] = { n, ts: this.stamps[key] || Date.now(), v: 2 };
         for (let i = 0; i < n; i++) items[`s:${key}:${i}`] = text.slice(i * this.CHUNK, (i + 1) * this.CHUNK);
         const old = current[`s:${key}`]?.n || 0;
         for (let i = n; i < old; i++) stale.push(`s:${key}:${i}`);
@@ -314,14 +354,42 @@ PT.sync = {
     const parts = await chrome.storage.sync.get(Array.from({ length: head.n }, (_, i) => `s:${key}:${i}`));
     const text = Array.from({ length: head.n }, (_, i) => parts[`s:${key}:${i}`] ?? '').join('');
     try {
-      return { ts: head.ts, value: JSON.parse(text) };
+      const data = JSON.parse(text);
+      // Version 1 stored the bare value; version 2 wraps it.
+      if (head.v !== 2) return { ts: head.ts, value: data, items: Array.isArray(data) ? data : null, tomb: {} };
+      return { ts: head.ts, value: data.value, items: data.items || null, tomb: data.tomb || {} };
     } catch {
       return null; // a write from another computer is half-way through; the next change event retries
     }
   },
 
-  // Take anything that changed more recently on another computer.
-  async pullAll({ merge = false } = {}) {
+  // Union of both sides by id: the newer edit wins, and deletions beat older edits.
+  mergeList(local, localTomb, remoteItems, remoteTomb) {
+    const tomb = { ...remoteTomb };
+    for (const [id, t] of Object.entries(localTomb)) tomb[id] = Math.max(t, tomb[id] || 0);
+    const byId = new Map();
+    for (const x of remoteItems) if (x?.id) byId.set(x.id, x);
+    for (const x of local) {
+      if (!x?.id) continue;
+      const r = byId.get(x.id);
+      if (!r || (x._t || 0) > (r._t || 0)) byId.set(x.id, x);
+    }
+    const keep = (x) => !(tomb[x.id] && tomb[x.id] >= (x._t || 0));
+    // Keep the remote order (another computer may have reordered), then anything new from here.
+    const order = [...remoteItems.map((x) => x?.id), ...local.map((x) => x?.id)].filter(Boolean);
+    const out = [];
+    const added = new Set();
+    for (const id of order) {
+      if (added.has(id)) continue;
+      added.add(id);
+      const x = byId.get(id);
+      if (x && keep(x)) out.push(x);
+    }
+    return { items: out, tomb };
+  },
+
+  // Bring in changes from other computers and send ours.
+  async pullAll() {
     let changed = false;
     for (const name of SYNCED) {
       const key = KEYS[name];
@@ -330,22 +398,25 @@ PT.sync = {
         this.pending.add(name);
         continue;
       }
-      if (merge && Array.isArray(remote.value)) {
-        // First time on this computer: keep both sides, matched by id.
-        const ids = new Set(remote.value.map((x) => x.id));
-        PT.data[name] = [...remote.value, ...PT.data[name].filter((x) => !ids.has(x.id))];
-        this.pending.add(name);
+      if (LISTS.includes(name)) {
+        const { items, tomb } = this.mergeList(PT.data[name], this.tomb[key] || {}, remote.items || [], remote.tomb || {});
+        this.tomb[key] = tomb;
+        const mergedJson = JSON.stringify(items);
+        if (mergedJson !== JSON.stringify(PT.data[name])) {
+          PT.data[name] = items;
+          await chrome.storage.local.set({ [key]: items });
+          this.snapshot(name);
+          changed = true;
+        }
+        if (mergedJson !== JSON.stringify(remote.items || [])) this.pending.add(name);
       } else if (remote.ts > (this.stamps[key] || 0)) {
         PT.data[name] = normalise(name, remote.value);
-      } else {
-        if (remote.ts < (this.stamps[key] || 0)) this.pending.add(name);
-        continue;
-      }
-      this.stamps[key] = Math.max(remote.ts, this.stamps[key] || 0);
-      await chrome.storage.local.set({ [key]: PT.data[name] });
-      changed = true;
+        this.stamps[key] = remote.ts;
+        await chrome.storage.local.set({ [key]: PT.data[name] });
+        changed = true;
+      } else if (remote.ts < (this.stamps[key] || 0)) this.pending.add(name);
     }
-    await chrome.storage.local.set({ syncStamps: this.stamps });
+    await chrome.storage.local.set({ syncStamps: this.stamps, syncTomb: this.tomb });
     if (this.pending.size) this.flushSoon();
     if (changed) PT.emit('data');
   },
@@ -359,7 +430,7 @@ PT.sync = {
   async setEnabled(on) {
     this.enabled = on;
     await chrome.storage.local.set({ syncEnabled: on });
-    if (on) await this.pullAll({ merge: true });
+    if (on) await this.pullAll();
   },
 };
 
@@ -485,9 +556,15 @@ PT.detectTheme = () => {
 // Copy Gemini's own typography (from a chat title and the "Recent" heading) into CSS
 // variables so injected UI matches exactly, even when Google changes its fonts.
 let lastTypo = '';
+let typoRow = null;
+let typoAt = 0;
 PT.syncTypography = (rows = PT.findRows()) => {
   const row = rows[0];
   if (!row) return;
+  const now = performance.now();
+  if (row === typoRow && now - typoAt < 5000 && document.getElementById('pt-sidebar')?.style.fontFamily) return;
+  typoRow = row;
+  typoAt = now;
   // The row element itself carries no font; Gemini styles the text span inside it.
   const title =
     row.querySelector('.title-text, .conversation-title') ||
