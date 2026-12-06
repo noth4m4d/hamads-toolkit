@@ -42,7 +42,7 @@
     counter.hidden = false;
     const chip = PT.prompts.chipRect();
     counter.style.left = `${Math.round(chip ? chip.right + 8 : box.left + 12)}px`;
-    counter.style.top = `${Math.round(box.top - 42)}px`;
+    counter.style.top = `${PT.chipTop(box)}px`;
   };
 
   document.addEventListener(

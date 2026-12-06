@@ -39,7 +39,7 @@
     const after = PT.ui.root.querySelector('.counter:not([hidden])') || PT.ui.root.querySelector('.chip:not([hidden])');
     const left = after ? after.getBoundingClientRect().right + 8 : box.left + 12;
     chip.style.left = `${Math.round(left)}px`;
-    chip.style.top = `${Math.round(box.top - 42)}px`;
+    chip.style.top = `${PT.chipTop(box)}px`;
   };
 
   C.send = async (text) => {

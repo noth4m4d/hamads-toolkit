@@ -130,7 +130,7 @@
     const ed = PT.findEditor();
     const box = ed && PT.composerBox(ed).getBoundingClientRect();
     if (!box || box.width < 240) return (chip.hidden = true);
-    chip.style.top = `${Math.round(box.top - 42)}px`;
+    chip.style.top = `${PT.chipTop(box)}px`;
     chip.style.left = `${Math.round(box.right - chip.getBoundingClientRect().width - 12)}px`;
   }
   Q.place = placeChip;

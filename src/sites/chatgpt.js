@@ -10,6 +10,7 @@
     // ChatGPT already has Projects (synced folders), so ours would only duplicate them.
     folders: false,
     archive: true,
+    chipGap: 58, // clear the "ChatGPT can make mistakes" line just above the box
     nativeDrag: false,
     lazyHistory: false,
   });
@@ -27,7 +28,7 @@
     confirm: '[data-testid="delete-conversation-confirm-button"]',
     dialog: '[role="dialog"], [role="alertdialog"]',
     sidebar: 'nav[aria-label="Chat history"], nav',
-    editor: ['#prompt-textarea[contenteditable="true"]', '.ProseMirror[contenteditable="true"]', 'textarea#prompt-textarea'].join(','),
+    editor: ['[data-composer-body] [contenteditable="true"]', '#prompt-textarea[contenteditable="true"]', 'textarea#prompt-textarea'].join(','),
     turns: '[data-conversation-role], [data-message-author-role]',
   });
 
@@ -80,7 +81,8 @@
   PT.currentChatId = () => idOf(location.pathname);
   PT.chatUrl = (key) => (key.startsWith('title:') ? null : `${location.origin}/c/${key}`);
 
-  PT.composerBox = (ed) => ed.closest('[data-chatgpt-composer], form') || ed;
+  // The visible message box (the outer composer wrapper spans most of the page).
+  PT.composerBox = (ed) => ed.closest('[data-composer-body]') || ed.closest('form') || ed;
 
   // Messages: each has a hidden <h4 data-conversation-role="user|assistant"> heading,
   // with the message itself in a sibling. Older layouts used data-message-author-role.

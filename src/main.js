@@ -68,8 +68,30 @@
   });
 
   window.addEventListener('resize', PT.debounce(scan, 100));
-  // The message box grows as you type multi-line messages.
-  setInterval(placeFloating, 700);
+  // Keep the chips glued to the message box: update once per frame while scrolling or resizing,
+  // when the box itself changes size (multi-line messages), and every second as a fallback.
+  let placing = 0;
+  const placeSoon = () => {
+    if (placing) return;
+    placing = requestAnimationFrame(() => {
+      placing = 0;
+      placeFloating();
+    });
+  };
+  document.addEventListener('scroll', placeSoon, { capture: true, passive: true });
+  window.addEventListener('resize', placeSoon, { passive: true });
+  let watchedBox = null;
+  const boxObserver = new ResizeObserver(placeSoon);
+  setInterval(() => {
+    const ed = PT.findEditor();
+    const box = ed && PT.composerBox(ed);
+    if (box !== watchedBox) {
+      if (watchedBox) boxObserver.unobserve(watchedBox);
+      if (box) boxObserver.observe(box);
+      watchedBox = box;
+    }
+    placeFloating();
+  }, 1000);
   document.addEventListener('input', () => PT.compare.place(), true);
 
   document.addEventListener(

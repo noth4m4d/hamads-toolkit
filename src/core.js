@@ -674,7 +674,12 @@ PT.openChat = (key) => {
   else PT.ui.toast("That chat isn't loaded in the sidebar — scroll the sidebar to load it.", { tone: 'error' });
 };
 
-PT.findEditor = () => [...document.querySelectorAll(PT.S.editor)].find(PT.visible) || null;
+// The message box. Answers can contain their own editable areas (ChatGPT's "Writing" documents),
+// so anything inside a message is skipped.
+PT.inMessage = (el) => !!el.closest(PT.S.turns + ', [data-turn-key], [data-message-author-role]');
+PT.findEditor = () => [...document.querySelectorAll(PT.S.editor)].find((e) => PT.visible(e) && !PT.inMessage(e)) || null;
+// Where the chips above the message box sit (sites differ in what's right above the box).
+PT.chipTop = (box) => Math.round(box.top - (PT.site.chipGap || 42));
 PT.composerBox = (ed) => ed.closest('input-area-v2, .input-area-container, .input-area, .text-input-field') || ed;
 
 PT.scrollParent = (el) => {

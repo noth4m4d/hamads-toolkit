@@ -272,7 +272,7 @@
     }
     chip.hidden = false;
     chip.style.left = `${Math.round(r.left + 12)}px`;
-    chip.style.top = `${Math.round(r.top - 42)}px`;
+    chip.style.top = `${PT.chipTop(r)}px`;
   };
 
   // ---------- picker ----------
